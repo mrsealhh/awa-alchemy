@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HarmonyOS NEXT NativeAOT 头项目：引用共享核心库 AwaAlchemy，输出 libAwAUIApp.so。
+    完整 ArkTS XComponent 壳可通过 `awaui harmony new` 生成或直接拷贝自 awaui-harmony-app/App。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>AwaAlchemy.HarmonyOS</RootNamespace>
+    <AssemblyName>AwAUIApp</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <SelfContained>true</SelfContained>
+    <StripSymbols>true</StripSymbols>
+    <IlcExportUnmanagedEntrypoints>true</IlcExportUnmanagedEntrypoints>
+    <AwAUIHarmonyOS>true</AwAUIHarmonyOS>
+    <AwAUIHarmonyOSIcuMode>invariant</AwAUIHarmonyOSIcuMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UnmanagedEntryPointsAssembly Include="AwAUI.HarmonyOS" />
+    <ProjectReference Include="../../AwaAlchemy/AwaAlchemy.csproj" />
+    <!-- 入口包：HarmonyOS 平台 + OpenGL ES 渲染器 + 构建器 -->
+    <PackageReference Include="AwAUI.HarmonyOS.App" Version="0.3.8" />
+    <!-- 只在 Debug 引用：Release 构建与 dotnet publish（默认 Release）的输出里没有 DevTools 程序集；入口代码用 #if DEBUG 对应 -->
+    <PackageReference Include="AwAUI.DevTools" Version="0.3.8" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+</Project>

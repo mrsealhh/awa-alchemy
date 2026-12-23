@@ -134,6 +134,22 @@ public sealed class MainPageTests
     }
 
     [Fact]
+    public void MainView_exposes_mobile_tabs_and_platform_badge()
+    {
+        using var store = new AlchemyStore();
+        var root = new UIRoot();
+        root.Mount(new MainView { Store = store, PlatformLabel = "Android" });
+        root.RunFrame();
+
+        string text = root.RootElement.TextContent;
+        Assert.Contains("Android", text);
+        Assert.Contains("反应场", text);
+        Assert.Contains("元素", text);
+        Assert.Contains("图鉴", text);
+        Assert.Contains("沙", text);
+    }
+
+    [Fact]
     public void StepOnce_while_paused_advances_world_and_updates_particles()
     {
         using var store = new AlchemyStore();

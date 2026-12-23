@@ -12,13 +12,14 @@
 <p align="center">
   <img alt=".NET" src="https://img.shields.io/badge/.NET-10-512bd4?style=flat-square" />
   <img alt="AwAUI" src="https://img.shields.io/badge/AwAUI-0.3.8-1b6fc9?style=flat-square" />
-  <img alt="tests" src="https://img.shields.io/badge/tests-23%20passed-22a06b?style=flat-square" />
-  <img alt="platform" src="https://img.shields.io/badge/Desktop%20%2B%20WebAssembly-Cross--Platform-0b8e90?style=flat-square" />
+  <img alt="tests" src="https://img.shields.io/badge/tests-24%20passed-22a06b?style=flat-square" />
+  <img alt="platform" src="https://img.shields.io/badge/Desktop%20%7C%20Web%20%7C%20Android%20%7C%20iOS%20%7C%20HarmonyOS-Full%20Platform-0b8e90?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-f0a24a?style=flat-square" />
 </p>
 
 > 🌐 **在线试玩（WebAssembly）**：<https://mrsealhh.github.io/awa-alchemy/>
 > ⬇️ **Windows 便携版（NativeAOT 单文件，约 12 MB，免安装）**：<https://github.com/mrsealhh/awa-alchemy/releases/latest/download/AwaAlchemy.exe>
+> 📱 **Android APK（API 26+，约 13 MB，测试签名可侧载）**：<https://github.com/mrsealhh/awa-alchemy/releases/latest/download/AwaAlchemy-Android.apk>
 > 🏆 参赛作品 · **AwAUI 24 小时 AI 造物赛**（2026-12-23 ~ 12-24）
 
 ![AwaAlchemy 桌面端运行截图](docs/assets/screenshot-desktop.png)
@@ -27,7 +28,7 @@
 
 **AwaAlchemy** 是一个本地优先、离线开箱即用的像素炼金沙盒：从 8 种基础元素起步，在反应场中自由绘制，让元素彼此相遇并发生反应；**第一次触发某条配方时，会解锁新的元素与配方，收录进「炼金手记」**。16 种元素、9 条配方、5 个预设场景，所有进度自动保存在本机，并可一键把当前反应场导出为 PNG 图片。
 
-它不是静态演示，也不是 WebView 套壳：模拟核心是纯 C# 的确定性网格物理，界面由 `.awaui` 组件、Shadcn/Tailwind 与 `DrawingSurface` 原生绘制构成；**同一份共享 UI 核心**同时驱动桌面端（Windows / macOS / Linux）与浏览器端（WebAssembly）。
+它不是静态演示，也不是 WebView 套壳：模拟核心是纯 C# 的确定性网格物理，界面由 `.awaui` 组件、Shadcn/Tailwind 与 `DrawingSurface` 原生绘制构成；**同一份共享 UI 核心**同时驱动桌面端（Windows / macOS / Linux）、浏览器端（WebAssembly）、Android、iOS 与 HarmonyOS NEXT。
 
 ## 双端截图
 
@@ -40,6 +41,14 @@
 | ![炼金工坊](docs/assets/screenshot-bench.png) | ![确认弹窗](docs/assets/screenshot-dialog.png) |
 
 > 浏览器端截图记录了完整闭环：点击「继续」→ 选择「火」→ 在沙丘上拖动 → 触发 `沙 + 火 → 玻璃`，解锁「玻璃」并弹出新配方提示。
+
+### 移动端 · 手机竖屏（390 × 844 触摸实测）
+
+| 反应场（触控绘制 / 新配方提示） | 元素（三列调色盘 + 画笔 + 说明） | 图鉴（配方手记 + 成分环形图） |
+| --- | --- | --- |
+| ![移动端反应场](docs/assets/screenshot-mobile-stage.png) | ![移动端元素](docs/assets/screenshot-mobile-palette.png) | ![移动端图鉴](docs/assets/screenshot-mobile-codex.png) |
+
+> 移动端不是把桌面布局等比缩小：≤ 900px 自动切换为底部导航（反应场 / 元素 / 图鉴）、反应场内快捷元素条、三列元素网格、大号触控按钮与安全区底部留白；在元素页点选后会自动回到反应场。
 
 ## 核心玩法
 
@@ -105,13 +114,54 @@ python -m http.server 8765
 dotnet test tests/AwaAlchemy.Tests/AwaAlchemy.Tests.csproj -c Release
 ```
 
-当前 **23 / 23** 测试通过：16 个模拟核心单元测试 + 7 个状态/无头 UI 集成测试。
+当前 **24 / 24** 测试通过：16 个模拟核心单元测试 + 8 个状态/无头 UI 集成测试。
 
 ### 4. 重新生成图标 / 字体子集（可选）
 
 ```powershell
 python tools/make_icon.py       # 依赖 Pillow；生成 docs/assets/icon.png、assets/app.ico、favicon
 python tools/subset_font.py     # 依赖 fonttools；从系统 Noto Sans SC 生成浏览器字体子集
+```
+
+## 移动端与全平台
+
+| 平台 | 入口项目 | 现状 |
+| --- | --- | --- |
+| Windows 10/11 x64 | `src/AwaAlchemy.Desktop` | ✅ 实机运行；NativeAOT 单文件约 12.3 MB |
+| macOS / Linux | `src/AwaAlchemy.Desktop` | ✅ 同一桌面头项目；需在对应系统构建（本次未实机验证） |
+| Browser WebAssembly | `src/AwaAlchemy.Browser` | ✅ 1440×900 桌面与 390×844 触摸仿真均验证，已部署 GitHub Pages |
+| Android 8.0+（API 26+） | `src/AwaAlchemy.Android` | ✅ Release APK 构建成功（约 13.2 MB，测试签名）；本机无模拟器/真机，安装运行验证待设备 |
+| iOS 15+ / iPadOS | `src/AwaAlchemy.iOS` | ✅ `net10.0-ios26.0` 编译通过（iossimulator-x64）；需 macOS + Xcode 运行/签名 |
+| HarmonyOS NEXT | `src/AwaAlchemy.HarmonyOS/Native` | ✅ NativeAOT 托管工程编译通过；完整 ArkTS XComponent 壳需 `awaui harmony` / DevEco 打包 |
+
+### 移动端适配要点
+
+- **一套共享核心**：Android / iOS / HarmonyOS 头项目只负责宿主接入，界面、状态、模拟、持久化与桌面/Web 完全共用同一份 `AwaAlchemy` + `AwaAlchemy.Core`。
+- **响应式三 Tab**：宽度 ≤ 900px 自动切换为底部导航「反应场 / 元素 / 图鉴」，宽屏三栏布局不受影响；≤ 380px 元素网格自动降为两列。
+- **触控优先**：`DrawingSurface` 通过统一指针管线处理鼠标/触控/触控笔；反应场内提供可换行的快捷元素条，无需来回切页；在「元素」页点选后自动返回反应场。
+- **安全区与状态栏**：移动端壳接入 `ISystemBarsService.SetStatusBarStyle(Default)`；底部导航使用 `env(safe-area-inset-bottom)` 适配刘海与手势条。
+- **中文字体**：浏览器端内置 175 KB 的 Noto Sans SC 静态子集（`tools/subset_font.py` 可随文案变化重新生成）；Android / iOS / HarmonyOS 直接使用系统字体。
+
+### Android 构建 / 安装
+
+需要 `.NET 10` 的 Android workload 与 Android SDK（API 36 平台）：
+
+```powershell
+$env:ANDROID_HOME = "<Android SDK 路径>"
+dotnet build src/AwaAlchemy.Android/AwaAlchemy.Android.csproj -c Release -f net10.0-android
+adb install src/AwaAlchemy.Android/bin/Release/net10.0-android/com.mrsealhh.awalchemy-Signed.apk
+```
+
+也可以直接下载 Release 中的 `AwaAlchemy-Android.apk`（测试签名，侧载时需允许未知来源）。
+
+### iOS / HarmonyOS
+
+```powershell
+# iOS（需要 macOS + Xcode；Windows 上可完成编译检查）
+dotnet build src/AwaAlchemy.iOS/AwaAlchemy.iOS.csproj -c Release -f net10.0-ios26.0
+
+# HarmonyOS NEXT NativeAOT 原生库
+dotnet build src/AwaAlchemy.HarmonyOS/Native/AwaAlchemy.HarmonyOS.csproj -c Release
 ```
 
 ## 操作速查
@@ -139,7 +189,7 @@ python tools/subset_font.py     # 依赖 fonttools；从系统 Noto Sans SC 生�
 - **跨平台统一 API**：`Platform.Preferences` 持久化进度（桌面与浏览器通用）、`Platform.Files.PickSaveFileAsync` 导出 PNG、`AwAUI.Platform` 指针事件统一处理鼠标/触控/触控笔。
 - **DevTools**：Debug 构建启用 `UseDevToolsPanel()`；桌面按 F12 检查元素/样式/性能，浏览器支持 `?devtools` 停靠面板。
 - **无头测试**：`AwAUI.Headless` + xUnit 验证挂载渲染、状态流转、发现解锁与重置逻辑。
-- **跨平台双端**：同一 `AwaAlchemy` 共享核心被 `AwaAlchemy.Desktop` 与 `AwaAlchemy.Browser` 引用，README 提供两端实机截图；Web 版已部署到 GitHub Pages。
+- **全平台覆盖**：同一 `AwaAlchemy` 共享核心被 Desktop / Browser / Android / iOS / HarmonyOS 五个头项目引用；桌面、Web 与移动竖屏均有实机或仿真截图，Web 版已部署到 GitHub Pages。
 
 ## 项目结构
 
@@ -158,7 +208,10 @@ awaui-alchemy/
 │  │  ├─ AlchemyStore.cs          # 离散 UI 状态 + 发现队列 + 统计 + 持久化
 │  │  └─ Styles/app.css           # Tailwind v4 主题 + 设计系统
 │  ├─ AwaAlchemy.Desktop/         # 桌面宿主（Win/macOS/Linux）
-│  └─ AwaAlchemy.Browser/         # WebAssembly 宿主 + 字体子集
+│  ├─ AwaAlchemy.Browser/         # WebAssembly 宿主 + 字体子集
+│  ├─ AwaAlchemy.Android/         # Android 宿主（API 26+，含启动图标）
+│  ├─ AwaAlchemy.iOS/             # iOS / iPadOS 宿主
+│  └─ AwaAlchemy.HarmonyOS/Native # HarmonyOS NEXT NativeAOT 原生库
 ├─ tests/AwaAlchemy.Tests/        # xUnit + AwAUI.Headless 测试
 ├─ tools/                         # 图标生成、字体子集脚本
 ├─ docs/assets/                   # 图标与 README 截图
@@ -178,7 +231,7 @@ awaui-alchemy/
 ## 测试覆盖
 
 - `CoreTests`（16）：初始解锁、沙落体、沙沉水/油浮水、水灭火成汽、火烤沙成玻璃、种子遇水成植物、灰油火→火药→爆燃、火烤石成熔岩、烟遇水成酸、熔岩遇水凝固、酸腐蚀固体、进度恢复无 toast、重置图鉴、场景只含基础元素、圆形笔刷擦除、计数与 PNG 文件头校验等。
-- `MainPageTests`（7）：主页面挂载渲染、暂停初始状态与锁定元素不可选、画笔/速度/场景控制、发现流向解锁与 toast、重置进度、MainView 对选择/发现/暂停的响应、暂停单步推进。
+- `MainPageTests`（8）：主页面挂载渲染、暂停初始状态与锁定元素不可选、画笔/速度/场景控制、发现流向解锁与 toast、重置进度、MainView 对选择/发现/暂停的响应、暂停单步推进。
 
 ## AI 工具声明
 

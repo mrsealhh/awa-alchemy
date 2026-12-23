@@ -4,6 +4,9 @@
     <Project Path="src/AwaAlchemy/AwaAlchemy.csproj" />
     <Project Path="src/AwaAlchemy.Desktop/AwaAlchemy.Desktop.csproj" />
     <Project Path="src/AwaAlchemy.Browser/AwaAlchemy.Browser.csproj" />
+    <Project Path="src/AwaAlchemy.Android/AwaAlchemy.Android.csproj" />
+    <Project Path="src/AwaAlchemy.iOS/AwaAlchemy.iOS.csproj" />
+    <Project Path="src/AwaAlchemy.HarmonyOS/Native/AwaAlchemy.HarmonyOS.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwaAlchemy.Tests/AwaAlchemy.Tests.csproj" />

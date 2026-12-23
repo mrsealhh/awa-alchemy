@@ -5,7 +5,7 @@
 @using AwAUI.Graphics
 @using AwAUI.Platform
 
-<div class="alchemy-root">
+<div class="@RootClass">
     <div class="aura aura-a"></div>
     <div class="aura aura-b"></div>
     <div class="alchemy-shell">
@@ -30,7 +30,7 @@
                 <text class="scenario-label">场景</text>
                 @foreach (var s in Scenarios.All)
                 {
-                    <div @key="s.Id" class="@ScenarioClass(s.Id)" role="button" tabindex="0" @onclick="() => Store.LoadScenario(s.Id)">
+                    <div @key="s.Id" class="@ScenarioClass(s.Id)" role="button" tabindex="0" @onclick="() => OnScenarioClick(s.Id)">
                         <text class="scenario-name">@s.Name</text>
                     </div>
                 }
@@ -63,7 +63,7 @@
                     <div class="mat-grid">
                         @foreach (var m in MaterialCatalog.Paintable)
                         {
-                            <div @key="m" class="@MaterialClass(m)" role="button" tabindex="0" title="@MaterialCatalog.Info(m).Tagline" aria-label="@(MaterialCatalog.Info(m).NameZh + " " + MaterialCatalog.Info(m).NameEn)" @onclick="() => Store.SelectMaterial(m)">
+                            <div @key="m" class="@MaterialClass(m)" role="button" tabindex="0" title="@MaterialCatalog.Info(m).Tagline" aria-label="@(MaterialCatalog.Info(m).NameZh + " " + MaterialCatalog.Info(m).NameEn)" @onclick="() => PickMaterial(m)">
                                 <span class="mat-swatch">
                                     @if (Store.IsUnlocked(m))
                                     {
@@ -203,6 +203,20 @@
                         <text>@(Exporting ? "导出中…" : "导出 PNG")</text>
                     </div>
                 </div>
+
+                @* 移动端快速元素条：不用切页也能换元素 *@
+                <div class="mobile-quickbar">
+                    @foreach (var qm in MaterialCatalog.Paintable)
+                    {
+                        @if (Store.IsUnlocked(qm))
+                        {
+                            <div @key="qm" class="@QuickMaterialClass(qm)" role="button" tabindex="0" title="@MaterialCatalog.Info(qm).Tagline" @onclick="() => PickMaterial(qm)">
+                                <span class="quick-swatch">@MaterialCatalog.Info(qm).Glyph</span>
+                                <text class="quick-name">@MaterialCatalog.Info(qm).NameZh</text>
+                            </div>
+                        }
+                    }
+                </div>
             </div>
 
             @* 右侧：图鉴配方 + 成分图表 *@
@@ -268,6 +282,24 @@
         </div>
     </div>
 
+    @* 移动端底部导航（仅窄屏显示，宽屏自动隐藏） *@
+    <div class="mobile-tabs">
+        <div class="@MobileTabClass("stage")" role="button" tabindex="0" @onclick="ShowStageTab">
+            <AppIcon Name="flask" Class="w-4 h-4" />
+            <text>反应场</text>
+        </div>
+        <div class="@MobileTabClass("palette")" role="button" tabindex="0" @onclick="ShowPaletteTab">
+            <AppIcon Name="brush" Class="w-4 h-4" />
+            <text>元素</text>
+            <span class="mobile-tab-badge">@Store.UnlockedCount</span>
+        </div>
+        <div class="@MobileTabClass("codex")" role="button" tabindex="0" @onclick="ShowCodexTab">
+            <AppIcon Name="book" Class="w-4 h-4" />
+            <text>图鉴</text>
+            <span class="mobile-tab-badge">@Store.RecipesFound/@Store.TotalRecipes</span>
+        </div>
+    </div>
+
     @* 新发现提示 *@
     @if (Store.Toast.Value is { } toast)
     {
@@ -325,8 +357,41 @@
     [State] bool _confirmClear;
     [State] bool _confirmReset;
     [State] bool _exporting;
+    [State] string _mobileTab = "stage";
 
     double BrushValue => Store.BrushSize.Value;
+
+    string RootClass => "alchemy-root mobile-tab-" + MobileTab;
+
+    string MobileTabClass(string tab) => "mobile-tab" + (MobileTab == tab ? " active" : string.Empty);
+
+    string QuickMaterialClass(Material m)
+    {
+        string tone = "quick-mat tone-" + m.ToString().ToLowerInvariant();
+        if (!Store.Eraser.Value && Store.Selected.Value == m) return tone + " selected";
+        return tone;
+    }
+
+    void SetMobileTab(string tab) => MobileTab = tab is "palette" or "codex" ? tab : "stage";
+
+    void ShowStageTab() => SetMobileTab("stage");
+
+    void ShowPaletteTab() => SetMobileTab("palette");
+
+    void ShowCodexTab() => SetMobileTab("codex");
+
+    void OnScenarioClick(string id)
+    {
+        Store.LoadScenario(id);
+        SetMobileTab("stage");
+    }
+
+    void PickMaterial(Material material)
+    {
+        Store.SelectMaterial(material);
+        if (MobileTab == "palette" && Store.IsUnlocked(material))
+            SetMobileTab("stage");
+    }
 
     string ProgressStyle => $"width:{Math.Clamp(Store.RecipesFound * 100.0 / Store.TotalRecipes, 0, 100):0}%;";
 
