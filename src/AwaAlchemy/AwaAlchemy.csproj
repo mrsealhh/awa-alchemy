@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    共享跨端 UI 核心库：所有已选平台头项目（Desktop / Browser / iOS / Android / HarmonyOS）共同引用此项目。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AwaAlchemy</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AwAUIMarkupBuiltInNamespaces>none</AwAUIMarkupBuiltInNamespaces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../AwaAlchemy.Core/AwaAlchemy.Core.csproj" />
+    <PackageReference Include="AwAUI.Charts" Version="0.3.8" />
+    <PackageReference Include="AwAUI" Version="0.3.8" />
+    <PackageReference Include="AwAUI.Markup" Version="0.3.8" />
+    <PackageReference Include="AwAUI.Shadcn" Version="0.3.8" />
+    <PackageReference Include="AwAUI.Tailwind" Version="0.3.8" />
+    <PackageReference Include="AwAUI.Icons.Lucide" Version="0.3.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AwAUITailwindStylesheet Include="Styles/app.css" />
+  </ItemGroup>
+</Project>

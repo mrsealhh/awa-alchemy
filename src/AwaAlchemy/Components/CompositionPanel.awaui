@@ -1,0 +1,70 @@
+@namespace AwaAlchemy.Components
+@using AwaAlchemy.Core
+@using AwAUI.Charts
+@using AwAUI.Graphics
+
+<div class="panel chart-panel">
+    <div class="panel-head">
+        <div class="panel-title-row">
+            <span class="panel-icon"><AppIcon Name="chart" Class="w-4 h-4" /></span>
+            <text class="panel-title">反应场成分</text>
+        </div>
+        <span class="panel-badge">@Store.ParticleCount.Value 粒子</span>
+    </div>
+    @if (Store.ParticleCount.Value > 0 && Store.Shares.Value.Count > 0)
+    {
+        <div class="chart-wrap">
+            <PieChart Width="264"
+                      Height="118"
+                      Slices="@PieSlices"
+                      InnerRadiusRatio="0.64f"
+                      StartAngleDegrees="-90f"
+                      ShowLegend="false"
+                      ShowSliceLabels="false"
+                      ShowTooltip="true"
+                      UsePortalTooltip="true"
+                      KeyboardNavigationEnabled="true"
+                      Padding="@ChartPaddingValue"
+                      BackgroundColor="@ChartBackdrop" />
+        </div>
+        <div class="chart-legend">
+            @foreach (var share in Store.Shares.Value)
+            {
+                <div @key="share.Label" class="legend-item" style="@($"--tone:{share.ColorHex};")">
+                    <span class="legend-dot"></span>
+                    <text class="legend-label">@share.Label</text>
+                    <text class="legend-count">@share.Count</text>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="chart-empty">
+            <span class="chart-empty-icon"><AppIcon Name="droplet" Class="w-5 h-5" /></span>
+            <text class="chart-empty-title">反应场空无一物</text>
+            <text class="chart-empty-sub">从左侧选一种元素，画下第一笔</text>
+        </div>
+    }
+</div>
+
+@code {
+    public AlchemyStore Store { get; set; } = default!;
+
+    static readonly ChartPadding ChartPaddingValue = new(8f);
+    static readonly AwAUI.Color ChartBackdrop = AwAUI.Color.FromRgb(14, 20, 29);
+    static readonly IReadOnlyList<PieSlice> EmptySlices = [];
+
+    IReadOnlyList<PieSlice> PieSlices
+    {
+        get
+        {
+            var shares = Store.Shares.Value;
+            if (shares.Count == 0) return EmptySlices;
+            var list = new List<PieSlice>(shares.Count);
+            foreach (var share in shares)
+                list.Add(new PieSlice(share.Label, share.Count, AwAUI.Color.Parse(share.ColorHex)));
+            return list;
+        }
+    }
+}

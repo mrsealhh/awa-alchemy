@@ -1,0 +1,22 @@
+@namespace AwaAlchemy.Components
+
+<div class="stat-chip">
+    <AppIcon Name="wind" Class="w-3.5 h-3.5" />
+    <text>@SimRateLabel()</text>
+</div>
+<div class="stat-chip">
+    <span class="stat-dot"></span>
+    <text>@Store.ParticleCount.Value 粒子</text>
+</div>
+
+@code {
+    public AlchemyStore Store { get; set; } = default!;
+
+    string SimRateLabel() => Store.SpeedIndex.Value switch
+    {
+        0 => "模拟 20 Hz",
+        1 => "模拟 40 Hz",
+        2 => "模拟 80 Hz",
+        _ => "模拟 160 Hz",
+    };
+}

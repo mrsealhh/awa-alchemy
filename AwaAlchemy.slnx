@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AwaAlchemy.Core/AwaAlchemy.Core.csproj" />
+    <Project Path="src/AwaAlchemy/AwaAlchemy.csproj" />
+    <Project Path="src/AwaAlchemy.Desktop/AwaAlchemy.Desktop.csproj" />
+    <Project Path="src/AwaAlchemy.Browser/AwaAlchemy.Browser.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AwaAlchemy.Tests/AwaAlchemy.Tests.csproj" />
+  </Folder>
+</Solution>

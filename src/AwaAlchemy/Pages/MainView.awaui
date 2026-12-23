@@ -1,0 +1,433 @@
+@namespace AwaAlchemy.Pages
+@using AwaAlchemy.Core
+@using AwaAlchemy.Components
+@using AwAUI.Charts
+@using AwAUI.Graphics
+@using AwAUI.Platform
+
+<div class="alchemy-root">
+    <div class="aura aura-a"></div>
+    <div class="aura aura-b"></div>
+    <div class="alchemy-shell">
+
+        @* ───────────────────────────── 顶栏 ───────────────────────────── *@
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-mark">
+                    <AppIcon Name="flask" Class="w-5 h-5" />
+                    <span class="brand-spark"></span>
+                </div>
+                <div class="brand-copy">
+                    <div class="brand-title-row">
+                        <text class="brand-title">AwaAlchemy</text>
+                        <span class="brand-tag">像素炼金实验室</span>
+                    </div>
+                    <text class="brand-sub">PIXEL ALCHEMY BENCH · PURE C# · AwAUI</text>
+                </div>
+            </div>
+
+            <div class="scenario-bar">
+                <text class="scenario-label">场景</text>
+                @foreach (var s in Scenarios.All)
+                {
+                    <div @key="s.Id" class="@ScenarioClass(s.Id)" role="button" tabindex="0" @onclick="() => Store.LoadScenario(s.Id)">
+                        <text class="scenario-name">@s.Name</text>
+                    </div>
+                }
+            </div>
+
+            <div class="top-right">
+                <div class="progress-chip">
+                    <AppIcon Name="book" Class="w-4 h-4" />
+                    <text class="progress-chip-label">图鉴</text>
+                    <text class="progress-chip-value">@Store.RecipesFound / @Store.TotalRecipes</text>
+                </div>
+                <div class="platform-badge">@PlatformLabel</div>
+            </div>
+        </div>
+
+        @* ───────────────────────────── 工作区 ───────────────────────────── *@
+        <div class="workspace">
+
+            @* 左侧：元素调色盘 + 画笔 *@
+            <div class="rail left-rail">
+                <div class="panel palette-panel">
+                    <div class="panel-head">
+                        <div class="panel-title-row">
+                            <span class="panel-icon"><AppIcon Name="flask" Class="w-4 h-4" /></span>
+                            <text class="panel-title">元素调色盘</text>
+                        </div>
+                        <span class="panel-badge">@Store.UnlockedCount / @Store.TotalMaterials</span>
+                    </div>
+                    <text class="panel-sub">点击元素，在反应场中拖动绘制</text>
+                    <div class="mat-grid">
+                        @foreach (var m in MaterialCatalog.Paintable)
+                        {
+                            <div @key="m" class="@MaterialClass(m)" role="button" tabindex="0" title="@MaterialCatalog.Info(m).Tagline" aria-label="@(MaterialCatalog.Info(m).NameZh + " " + MaterialCatalog.Info(m).NameEn)" @onclick="() => Store.SelectMaterial(m)">
+                                <span class="mat-swatch">
+                                    @if (Store.IsUnlocked(m))
+                                    {
+                                        <span class="mat-glyph">@MaterialCatalog.Info(m).Glyph</span>
+                                    }
+                                    else
+                                    {
+                                        <AppIcon Name="lock" Class="w-3 h-3" />
+                                    }
+                                </span>
+                                <span class="mat-copy">
+                                    <span class="mat-name">@MaterialCatalog.Info(m).NameZh</span>
+                                    <span class="mat-sub">@(Store.IsUnlocked(m) ? MaterialCatalog.Info(m).NameEn : "未解锁")</span>
+                                </span>
+                                @if (Store.IsUnlocked(m) && !Store.Eraser.Value && Store.Selected.Value == m)
+                                {
+                                    <span class="mat-picked"></span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="panel brush-panel">
+                    <div class="panel-head">
+                        <div class="panel-title-row">
+                            <span class="panel-icon"><AppIcon Name="brush" Class="w-4 h-4" /></span>
+                            <text class="panel-title">画笔</text>
+                        </div>
+                        <span class="panel-badge">@Store.BrushSize.Value 格</span>
+                    </div>
+                    <div class="brush-row">
+                        <div class="mini-btn" role="button" tabindex="0" aria-label="减小画笔" @onclick="() => Store.NudgeBrush(-1)">
+                            <AppIcon Name="minus" Class="w-3.5 h-3.5" />
+                        </div>
+                        <Slider Min="1" Max="10" Step="1" Value="@BrushValue" ValueChanged="OnBrushChanged" Class="brush-slider" />
+                        <div class="mini-btn" role="button" tabindex="0" aria-label="增大画笔" @onclick="() => Store.NudgeBrush(1)">
+                            <AppIcon Name="plus" Class="w-3.5 h-3.5" />
+                        </div>
+                    </div>
+                    <div class="@EraserClass" role="button" tabindex="0" @onclick="Store.ToggleEraser">
+                        <span class="eraser-icon"><AppIcon Name="eraser" Class="w-4 h-4" /></span>
+                        <text class="eraser-text">@(Store.Eraser.Value ? "橡皮擦已开启" : "切换橡皮擦")</text>
+                        <span class="eraser-kbd">右键</span>
+                    </div>
+                </div>
+
+                <div class="panel howto-panel">
+                    <div class="howto-item">
+                        <span class="howto-num">01</span>
+                        <text class="howto-text">选一种元素，在反应场里按住拖动</text>
+                    </div>
+                    <div class="howto-item">
+                        <span class="howto-num">02</span>
+                        <text class="howto-text">让元素彼此相遇，观察它们反应</text>
+                    </div>
+                    <div class="howto-item">
+                        <span class="howto-num">03</span>
+                        <text class="howto-text">首次触发配方，就会收录进图鉴</text>
+                    </div>
+                </div>
+            </div>
+
+            @* 中央：反应场 *@
+            <div class="stage-panel">
+                <div class="stage-head">
+                    <div class="stage-title-wrap">
+                        <div class="stage-title-row">
+                            <text class="stage-title">@ScenarioName()</text>
+                            <span class="stage-cell-tag">@GridLabel()</span>
+                        </div>
+                        <text class="stage-sub">@ScenarioSubtitle()</text>
+                    </div>
+                    <div class="stage-stats">
+                        <div class="@StatusPillClass">
+                            <span class="status-dot"></span>
+                            <text>@(Store.Paused.Value ? "已暂停" : "运行中")</text>
+                        </div>
+                        <LiveCounters Store="@Store" />
+                    </div>
+                </div>
+
+                <div class="stage-viewport">
+                    <SandboxView Store="@Store" />
+                    <div class="stage-hud">
+                        <span class="@HudToneClass"></span>
+                        <text class="stage-hud-name">@SelectedLabel()</text>
+                        <span class="stage-hud-sep"></span>
+                        <text class="stage-hud-meta">笔刷 @Store.BrushSize.Value</text>
+                        @if (Store.Eraser.Value)
+                        {
+                            <span class="stage-hud-flag">橡皮擦</span>
+                        }
+                    </div>
+                    <div class="stage-hint">左键绘制 · 右键擦除</div>
+                    @if (Store.Paused.Value)
+                    {
+                        <div class="paused-chip">
+                            <div class="paused-chip-inner">
+                                <span class="paused-chip-icon"><AppIcon Name="pause" Class="w-3 h-3" /></span>
+                                <text class="paused-chip-text">已暂停 · 点击下方「继续」开始反应</text>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="stage-toolbar">
+                    <div class="tool-group">
+                        <div class="@PlayButtonClass" role="button" tabindex="0" @onclick="Store.TogglePause">
+                            <AppIcon Name="@(Store.Paused.Value ? "play" : "pause")" Class="w-4 h-4" />
+                            <text>@(Store.Paused.Value ? "继续" : "暂停")</text>
+                        </div>
+                        <div class="tool-btn" role="button" tabindex="0" title="单步推进一格" @onclick="Store.StepOnce">
+                            <AppIcon Name="step" Class="w-4 h-4" />
+                            <text>单步</text>
+                        </div>
+                        <div class="tool-btn danger" role="button" tabindex="0" title="清空反应场" @onclick="() => ConfirmClear = true">
+                            <AppIcon Name="trash" Class="w-4 h-4" />
+                            <text>清空</text>
+                        </div>
+                    </div>
+
+                    <div class="tool-divider"></div>
+
+                    <div class="speed-group">
+                        <text class="toolbar-label">速度</text>
+                        <div @key="0" class="@SpeedClass(0)" role="button" tabindex="0" @onclick="() => Store.SetSpeed(0)"><text>0.5×</text></div>
+                        <div @key="1" class="@SpeedClass(1)" role="button" tabindex="0" @onclick="() => Store.SetSpeed(1)"><text>1×</text></div>
+                        <div @key="2" class="@SpeedClass(2)" role="button" tabindex="0" @onclick="() => Store.SetSpeed(2)"><text>2×</text></div>
+                        <div @key="3" class="@SpeedClass(3)" role="button" tabindex="0" @onclick="() => Store.SetSpeed(3)"><text>4×</text></div>
+                    </div>
+
+                    <div class="tool-spacer"></div>
+
+                    <div class="@ExportButtonClass" role="button" tabindex="0" @onclick="OnExportClick">
+                        <AppIcon Name="download" Class="w-4 h-4" />
+                        <text>@(Exporting ? "导出中…" : "导出 PNG")</text>
+                    </div>
+                </div>
+            </div>
+
+            @* 右侧：图鉴配方 + 成分图表 *@
+            <div class="rail right-rail">
+                <div class="panel codex-panel">
+                    <div class="panel-head">
+                        <div class="panel-title-row">
+                            <span class="panel-icon"><AppIcon Name="book" Class="w-4 h-4" /></span>
+                            <text class="panel-title">炼金手记</text>
+                        </div>
+                        <div class="codex-actions">
+                            <span class="panel-badge">@Store.RecipesFound / @Store.TotalRecipes</span>
+                            <div class="icon-ghost" role="button" tabindex="0" title="重置图鉴进度" aria-label="重置图鉴进度" @onclick="() => ConfirmReset = true">
+                                <AppIcon Name="reset" Class="w-3.5 h-3.5" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="@ProgressStyle"></div>
+                    </div>
+                    <div class="codex-meta">
+                        <text>@(Store.RecipesFound >= Store.TotalRecipes ? "全部配方已点亮，你是真正的炼金大师" : $"已发现 {Store.RecipesFound} 条反应 · 还有 {Store.TotalRecipes - Store.RecipesFound} 条等待炼成")</text>
+                    </div>
+                    <div class="recipe-list">
+                        @foreach (var r in MaterialCatalog.Recipes)
+                        {
+                            <div @key="r.Id" class="@RecipeClass(r)">
+                                <div class="recipe-mark">
+                                    @if (Store.IsRecipeFound(r.Id))
+                                    {
+                                        <AppIcon Name="check" Class="w-3 h-3" />
+                                    }
+                                    else
+                                    {
+                                        <text class="recipe-glyph">@r.Glyph</text>
+                                    }
+                                </div>
+                                <div class="recipe-copy">
+                                    <div class="recipe-top">
+                                        <text class="recipe-name">@r.Name</text>
+                                        <text class="recipe-formula">@r.Formula</text>
+                                    </div>
+                                    <text class="recipe-hint">@(Store.IsRecipeFound(r.Id) ? "已收录进炼金手记" : r.Hint)</text>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <CompositionPanel Store="@Store" />
+            </div>
+        </div>
+        <div class="statusbar">
+            <div class="status-left">
+                <span class="status-live"></span>
+                <text>AwAUI 0.3.8 · 纯 C# 像素物理沙盒 · 桌面与浏览器同源</text>
+            </div>
+            <div class="status-right">
+                <text>已手动发现 @Store.RecipesFound 条配方</text>
+                <span class="status-sep">·</span>
+                <text>@Store.UnlockedCount 种元素可用</text>
+            </div>
+        </div>
+    </div>
+
+    @* 新发现提示 *@
+    @if (Store.Toast.Value is { } toast)
+    {
+        <div class="toast-layer" aria-live="polite">
+            <div @key="Store.ToastKey.Value" class="discovery-toast" style="@ToastStyle(toast)">
+                <div class="toast-glyph">@toast.Glyph</div>
+                <div class="toast-copy">
+                    <div class="toast-kicker">
+                        <span class="toast-badge">@toast.Badge</span>
+                        <text class="toast-name">@toast.Title</text>
+                    </div>
+                    <text class="toast-formula">@toast.Formula</text>
+                    <text class="toast-detail">@toast.Detail</text>
+                </div>
+                <div class="toast-spark">
+                    <AppIcon Name="sparkles" Class="w-4 h-4" />
+                </div>
+            </div>
+        </div>
+    }
+
+    @* 清空确认 *@
+    <Dialog Open="@ConfirmClear" OpenChanged="OnClearDialogChanged">
+        <DialogContent Class="alchemy-dialog" ShowCloseButton="false">
+            <DialogHeader>
+                <DialogTitle>清空反应场？</DialogTitle>
+                <DialogDescription>当前场上的所有元素都会被抹去，但已经收录的配方与元素不会丢失。</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+                <div class="dlg-btn ghost" role="button" tabindex="0" @onclick="() => ConfirmClear = false"><text>再想想</text></div>
+                <div class="dlg-btn danger" role="button" tabindex="0" @onclick="DoClearBoard"><text>清空反应场</text></div>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+
+    @* 重置图鉴确认 *@
+    <Dialog Open="@ConfirmReset" OpenChanged="OnResetDialogChanged">
+        <DialogContent Class="alchemy-dialog" ShowCloseButton="false">
+            <DialogHeader>
+                <DialogTitle>重置炼金图鉴？</DialogTitle>
+                <DialogDescription>将回到最初的 8 种基础元素，所有已解锁的配方与进阶元素都需要重新发现。</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+                <div class="dlg-btn ghost" role="button" tabindex="0" @onclick="() => ConfirmReset = false"><text>保留进度</text></div>
+                <div class="dlg-btn danger" role="button" tabindex="0" @onclick="DoResetProgress"><text>重置图鉴</text></div>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+</div>
+
+@code {
+    public AlchemyStore Store { get; set; } = default!;
+    public string PlatformLabel { get; set; } = "Desktop";
+
+    [State] bool _confirmClear;
+    [State] bool _confirmReset;
+    [State] bool _exporting;
+
+    double BrushValue => Store.BrushSize.Value;
+
+    string ProgressStyle => $"width:{Math.Clamp(Store.RecipesFound * 100.0 / Store.TotalRecipes, 0, 100):0}%;";
+
+    string EraserClass => "eraser-btn" + (Store.Eraser.Value ? " active" : string.Empty);
+
+    string PlayButtonClass => "play-btn" + (Store.Paused.Value ? " paused" : string.Empty);
+
+    string ExportButtonClass => "export-btn" + (Exporting ? " busy" : string.Empty);
+
+    string StatusPillClass => "status-pill" + (Store.Paused.Value ? " paused" : string.Empty);
+
+    string HudToneClass => "hud-tone tone-" + (Store.Eraser.Value ? "empty" : Store.Selected.Value.ToString().ToLowerInvariant());
+
+    string ScenarioName() => Scenarios.Find(Store.ScenarioId.Value)?.Name ?? "空白画布";
+
+    string GridLabel() => $"{Store.World.Width} × {Store.World.Height} CELLS";
+
+    string ScenarioSubtitle() => Scenarios.Find(Store.ScenarioId.Value)?.Subtitle ?? "自由绘制你的炼金实验";
+
+    string SelectedLabel()
+    {
+        if (Store.Eraser.Value) return "橡皮擦";
+        var info = MaterialCatalog.Info(Store.Selected.Value);
+        return info.NameZh + " · " + info.NameEn;
+    }
+
+    string MaterialClass(Material m)
+    {
+        string tone = "mat-card tone-" + m.ToString().ToLowerInvariant();
+        if (!Store.IsUnlocked(m)) return tone + " locked";
+        if (!Store.Eraser.Value && Store.Selected.Value == m) return tone + " selected";
+        return tone;
+    }
+
+    string ScenarioClass(string id)
+    {
+        bool active = Store.ScenarioId.Value == id;
+        return "scenario-pill" + (active ? " active" : string.Empty);
+    }
+
+    string SpeedClass(int index) => "speed-btn" + (Store.SpeedIndex.Value == index ? " active" : string.Empty);
+
+    string RecipeClass(RecipeInfo recipe)
+    {
+        return "recipe-row" + (Store.IsRecipeFound(recipe.Id) ? " found" : string.Empty);
+    }
+
+    string ToastStyle(ToastItem toast) => $"--tone:{toast.ColorHex};";void OnBrushChanged(double value) => Store.SetBrush((int)Math.Round(value));
+
+    void OnClearDialogChanged(bool open) => ConfirmClear = open;
+
+    void OnResetDialogChanged(bool open) => ConfirmReset = open;
+
+    void DoClearBoard()
+    {
+        Store.ClearBoard();
+        ConfirmClear = false;
+    }
+
+    void DoResetProgress()
+    {
+        Store.ResetProgress();
+        ConfirmReset = false;
+    }
+
+    void OnExportClick(PointerEvent e) { _ = ExportPng(); }
+
+    async Task ExportPng()
+    {
+        if (Exporting) return;
+        Exporting = true;
+        try
+        {
+            var options = new FilePickerOptions
+            {
+                Title = "导出反应场 PNG",
+                SuggestedFileName = $"awalchemy-{DateTime.Now:yyyyMMdd-HHmmss}.png",
+                DefaultExtension = "png",
+            };
+            var result = await Platform.Files.PickSaveFileAsync(options);
+            if (result.Status == PickerStatus.Ok && result.Value is { } file)
+            {
+                var bytes = WorldPngWriter.Encode(Store.World, 5);
+                await using (var stream = await file.OpenWriteAsync())
+                {
+                    await stream.WriteAsync(bytes);
+                }
+                Store.ShowNotice("已导出 PNG", "反应场快照", $"图片已保存 · {Math.Max(1, bytes.Length / 1024)} KB", "图", "#5EEAD4");
+            }
+            else if (result.Status == PickerStatus.Failed)
+            {
+                Store.ShowNotice("导出失败", "无法写入文件", result.Error?.Message ?? "请稍后重试", "!", "#F87171");
+            }
+        }
+        catch (Exception ex)
+        {
+            Store.ShowNotice("导出失败", "无法写入文件", ex.Message, "!", "#F87171");
+        }
+        finally
+        {
+            Exporting = false;
+        }
+    }
+}

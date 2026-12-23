@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- WebAssembly 浏览器头项目：引用共享核心库 AwaAlchemy -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AwaAlchemy.Browser</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../AwaAlchemy/AwaAlchemy.csproj" />
+    <!-- 浏览器入口包：浏览器平台 + WebGL/软件渲染 + 默认字体 + BrowserAppBuilder -->
+    <PackageReference Include="AwAUI.Browser.App" Version="0.3.8" />
+    <!-- 只在 Debug 引用：Release 构建与 dotnet publish（默认 Release）的输出里没有 DevTools 程序集；入口代码用 #if DEBUG 对应 -->
+    <PackageReference Include="AwAUI.DevTools" Version="0.3.8" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+</Project>
