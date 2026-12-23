@@ -18,6 +18,7 @@
 </p>
 
 > 🌐 **在线试玩（WebAssembly）**：<https://mrsealhh.github.io/awa-alchemy/>
+> ⬇️ **Windows 便携版（NativeAOT 单文件，约 12 MB，免安装）**：<https://github.com/mrsealhh/awa-alchemy/releases/latest/download/AwaAlchemy.exe>
 > 🏆 参赛作品 · **AwAUI 24 小时 AI 造物赛**（2026-12-23 ~ 12-24）
 
 ![AwaAlchemy 桌面端运行截图](docs/assets/screenshot-desktop.png)

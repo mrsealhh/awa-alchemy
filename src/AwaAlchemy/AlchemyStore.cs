@@ -119,7 +119,7 @@ public sealed class AlchemyStore : IDisposable
             foreach (var part in rawM.Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 if (int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) &&
-                    Enum.IsDefined(typeof(Material), id))
+                    id > 0 && id <= (int)Material.Gunpowder)
                 {
                     materials.Add((Material)id);
                 }
