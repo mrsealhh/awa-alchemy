@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AwaAlchemy.Core;
 using Xunit;
@@ -106,6 +107,77 @@ public sealed class CoreTests
         Assert.True(glass > 0, "Fire adjacent to sand should eventually melt it into glass.");
         Assert.True(world.IsUnlocked(Material.Glass));
         Assert.True(world.IsRecipeDiscovered("glass"));
+    }
+
+    [Fact]
+    public void Wood_smoulders_in_place_and_burns_completely_to_ash()
+    {
+        var world = new AlchemyWorld(36, 28, seed: 4242);
+        for (int x = 0; x < 36; x++) world.Set(x, 27, Material.Stone);
+
+        var origin = new HashSet<(int X, int Y)>();
+        for (int y = 20; y <= 24; y++)
+        {
+            for (int x = 12; x <= 26; x++)
+            {
+                world.Set(x, y, Material.Wood);
+                origin.Add((x, y));
+            }
+        }
+        // Ignite the left and top edges with fire.
+        for (int y = 18; y <= 24; y++) world.Set(11, y, Material.Fire);
+        world.Set(12, 19, Material.Fire);
+
+        bool sawBurning = false;
+        for (int step = 0; step < 900; step++)
+        {
+            world.Step();
+            var cells = world.Cells;
+            var life = world.CellLife;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                if (cells[i] == Material.Wood)
+                {
+                    int wx = i % world.Width, wy = i / world.Width;
+                    Assert.True(origin.Contains((wx, wy)), $"Wood moved to ({wx},{wy}) — it must smoulder in place.");
+                    if (life[i] > 0) sawBurning = true;
+                }
+            }
+            if (CountOf(world, Material.Wood) == 0) break;
+        }
+
+        Assert.True(sawBurning, "Wood should enter a smouldering state when lit.");
+        Assert.Equal(0, CountOf(world, Material.Wood));
+        Assert.True(CountOf(world, Material.Ash) > 0, "Burnt wood should leave ash.");
+        Assert.True(world.IsUnlocked(Material.Ash));
+        Assert.True(world.IsRecipeDiscovered("ash"));
+    }
+
+    [Fact]
+    public void Water_extinguishes_smouldering_wood_in_place()
+    {
+        var world = new AlchemyWorld(24, 24, seed: 17);
+        for (int x = 0; x < 24; x++) world.Set(x, 23, Material.Stone);
+        for (int x = 9; x <= 14; x++)
+            for (int y = 18; y <= 21; y++) world.Set(x, y, Material.Wood);
+        // Ignite the block and let it smoulder for a few ticks.
+        world.Set(8, 19, Material.Fire);
+        world.Set(8, 20, Material.Fire);
+        world.Set(9, 17, Material.Fire);
+        for (int i = 0; i < 6; i++) world.Step();
+        bool burning = false;
+        var life = world.CellLife;
+        for (int i = 0; i < life.Length; i++)
+            if (world.Cells[i] == Material.Wood && life[i] > 0) { burning = true; break; }
+        Assert.True(burning, "Wood should be smouldering before the water arrives.");
+
+        // Flood the box with water: smouldering wood is quenched and stays wood.
+        for (int x = 8; x <= 15; x++)
+            for (int y = 15; y <= 21; y++)
+                if (world.Get(x, y) == Material.Empty) world.Set(x, y, Material.Water);
+        for (int i = 0; i < 20; i++) world.Step();
+        int wood = CountOf(world, Material.Wood);
+        Assert.True(wood > 0, "Quenched wood should remain as wood instead of burning away.");
     }
 
     [Fact]

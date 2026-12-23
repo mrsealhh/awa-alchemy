@@ -1997,7 +1997,8 @@
   }
 
   .toast-layer {
-    top: 116px;
+    top: auto;
+    bottom: calc(206px + env(safe-area-inset-bottom));
     padding: 0 10px;
   }
 
@@ -2049,5 +2050,192 @@
 
   .platform-badge {
     display: none;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 720px) {
+  .alchemy-shell {
+    padding-top: 6px;
+    gap: 6px;
+  }
+
+  .topbar {
+    gap: 5px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  .brand-title {
+    font-size: 16px;
+  }
+
+  .scenario-pill {
+    padding: 4px 8px;
+  }
+
+  .scenario-name {
+    font-size: 10px;
+  }
+
+  .stage-head {
+    padding: 7px 10px 6px 10px;
+    gap: 4px;
+  }
+
+  .stage-sub {
+    display: none;
+  }
+
+  .stage-title {
+    font-size: 13px;
+  }
+
+  .status-pill,
+  .stat-chip {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .stage-toolbar {
+    padding: 6px 7px 7px 7px;
+    gap: 5px;
+  }
+
+  .play-btn {
+    padding: 6px 10px;
+  }
+
+  .tool-btn {
+    padding: 6px 8px;
+  }
+
+  .speed-btn {
+    padding: 5px 7px;
+  }
+
+  .quick-mat {
+    padding: 2px 6px 2px 3px;
+  }
+
+  .quick-swatch {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .quick-name {
+    font-size: 9px;
+  }
+
+  .mobile-quickbar {
+    gap: 4px;
+    padding: 0 7px 6px 7px;
+  }
+
+  .stage-hud {
+    left: 6px;
+    top: 6px;
+    padding: 3px 7px;
+  }
+
+  .paused-chip {
+    bottom: 6px;
+  }
+
+  .toast-layer {
+    bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .alchemy-shell {
+    padding: 4px 8px calc(46px + env(safe-area-inset-bottom)) 8px;
+    gap: 4px;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  .scenario-bar {
+    order: 0;
+    width: auto;
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 2px 4px;
+    overflow-x: auto;
+  }
+
+  .scenario-pill {
+    padding: 3px 7px;
+  }
+
+  .scenario-name {
+    font-size: 9.5px;
+  }
+
+  .platform-badge,
+  .top-right {
+    display: none;
+  }
+
+  .stage-head {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 10px;
+  }
+
+  .stage-sub,
+  .stage-cell-tag {
+    display: none;
+  }
+
+  .stage-stats {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .stage-toolbar {
+    padding: 4px 8px;
+    flex-wrap: nowrap;
+  }
+
+  .speed-group {
+    order: 0;
+    width: auto;
+    margin: 0;
+  }
+
+  .mobile-quickbar {
+    display: none;
+  }
+
+  .mobile-tabs {
+    height: calc(44px + env(safe-area-inset-bottom));
+    padding: 3px 10px calc(3px + env(safe-area-inset-bottom)) 10px;
+  }
+
+  .mobile-tab {
+    font-size: 10.5px;
+  }
+
+  .toast-layer {
+    top: auto;
+    bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }

@@ -101,7 +101,7 @@ public static class MaterialCatalog
     [
         new("steam", "汽化", "水 + 火 → 蒸汽", "让火焰触碰到水面", Material.Steam, "#CBD5E1", "汽"),
         new("plant", "萌芽", "种子 + 水 → 植物", "把种子撒进水里，等一等", Material.Plant, "#34D399", "植"),
-        new("ash", "余烬", "木 + 火 → 灰", "点燃木柴，看它燃尽", Material.Ash, "#B8B0A4", "灰"),
+        new("ash", "余烬", "木 + 火 → 灰", "点燃木柴，等它烧成灰烬", Material.Ash, "#B8B0A4", "灰"),
         new("smoke", "黑烟", "木 / 油 + 火 → 烟", "让火焰接触油或木柴", Material.Smoke, "#94A3B8", "烟"),
         new("glass", "琉璃", "沙 + 火 → 玻璃", "用持续的火灼烧沙堆", Material.Glass, "#9FF5E4", "璃"),
         new("lava", "熔融", "石 + 火 → 熔岩", "用烈焰持续灼烧石头", Material.Lava, "#FF4D1C", "熔"),

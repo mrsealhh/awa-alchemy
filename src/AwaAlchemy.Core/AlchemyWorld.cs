@@ -31,6 +31,9 @@ public sealed class AlchemyWorld
     /// <summary>Direct read-only view of the grid for the renderer (row-major, width * height).</summary>
     public ReadOnlySpan<Material> Cells => _cells;
 
+    /// <summary>Per-cell secondary state (burn life for wood/plant, lifetime for gases).</summary>
+    public ReadOnlySpan<byte> CellLife => _life;
+
     public AlchemyWorld(
         int width = DefaultWidth,
         int height = DefaultHeight,
@@ -404,7 +407,114 @@ public sealed class AlchemyWorld
                     case Material.Acid:
                         ReactAcid(x, y, idx);
                         break;
+                    case Material.Wood:
+                    case Material.Plant:
+                        if (_life[idx] > 0) ReactBurningSolid(x, y, idx);
+                        break;
                 }
+            }
+        }
+    }
+
+    /// <summary>Sets a smouldering lifetime on an in-place solid fuel cell (wood / plant).</summary>
+    void IgniteSolid(int idx) => _life[idx] = (byte)(70 + (int)(Next() % 55));
+
+    /// <summary>
+    /// Wood and plants burn in place: the cell slowly chars into ash (falling as powder) instead of
+    /// turning into a rising fire cell. Flames only appear as short-lived sparks above the ember,
+    /// which makes logs burn through completely without any anti-gravity looking levitation.
+    /// </summary>
+    void ReactBurningSolid(int x, int y, int idx)
+    {
+        bool isPlant = _cells[idx] == Material.Plant;
+
+        // Water quenches the ember in place.
+        for (int k = 0; k < 8; k++)
+        {
+            int nx = x + Dx8[k], ny = y + Dy8[k];
+            if ((uint)nx >= (uint)Width || (uint)ny >= (uint)Height) continue;
+            if (_cells[ny * Width + nx] == Material.Water)
+            {
+                _life[idx] = 0;
+                return;
+            }
+        }
+
+        byte life = _life[idx];
+        life--;
+        _life[idx] = life;
+        if (life == 0)
+        {
+            bool leaveAsh = (Next() % 100) < (isPlant ? 55 : 72);
+            _life[idx] = 0;
+            if (leaveAsh)
+            {
+                _cells[idx] = Material.Ash;
+                DiscoverForMaterial(Material.Ash);
+            }
+            else
+            {
+                _cells[idx] = Material.Empty;
+            }
+
+            // A last short-lived tongue of flame above the burnt cell.
+            if (y > 0)
+            {
+                int above = (y - 1) * Width + x;
+                if (_cells[above] == Material.Empty && (Next() % 100) < 45)
+                {
+                    _cells[above] = Material.Fire;
+                    _life[above] = (byte)(16 + (int)(Next() % 18));
+                }
+            }
+            return;
+        }
+
+        // Occasional sparks above the ember for readable flames.
+        if ((Next() % 100) < 7 && y > 0)
+        {
+            int above = (y - 1) * Width + x;
+            if (_cells[above] == Material.Empty)
+            {
+                _cells[above] = Material.Fire;
+                _life[above] = (byte)(14 + (int)(Next() % 16));
+            }
+        }
+
+        // Spread to a neighbouring unlit solid fuel cell, so a whole log burns through.
+        if ((Next() % 100) < 12)
+        {
+            int start = RandomInt(8);
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = x + Dx8[(start + k) & 7], ny = y + Dy8[(start + k) & 7];
+                if ((uint)nx >= (uint)Width || (uint)ny >= (uint)Height) continue;
+                int ni = ny * Width + nx;
+                var other = _cells[ni];
+                if ((other == Material.Wood || other == Material.Plant) && _life[ni] == 0)
+                {
+                    IgniteSolid(ni);
+                    break;
+                }
+            }
+        }
+
+        // Burning solids can also set nearby oil alight or detonate gunpowder.
+        if ((Next() % 100) < 4)
+        {
+            int k = RandomInt(8);
+            int nx = x + Dx8[k], ny = y + Dy8[k];
+            if ((uint)nx >= (uint)Width || (uint)ny >= (uint)Height) return;
+            int ni = ny * Width + nx;
+            var other = _cells[ni];
+            if (other == Material.Oil)
+            {
+                Set(nx, ny, Material.Fire);
+                DiscoverForMaterial(Material.Smoke);
+            }
+            else if (other == Material.Gunpowder)
+            {
+                Explode(nx, ny);
             }
         }
     }
@@ -503,31 +613,17 @@ public sealed class AlchemyWorld
             DiscoverForMaterial(Material.Lava);
         }
 
-        // Ignite flammables.
-        if (woodX >= 0 && (Next() % 1000) < 22)
+        // Ignite solid fuels in place (they smoulder and spread instead of flying off as gas).
+        if (woodX >= 0)
         {
-            if ((Next() % 100) < 32)
-            {
-                Set(woodX, woodY, Material.Ash);
-                DiscoverForMaterial(Material.Ash);
-            }
-            else
-            {
-                Set(woodX, woodY, Material.Fire);
-            }
+            int wi = woodY * Width + woodX;
+            if (_life[wi] == 0 && (Next() % 100) < 18) IgniteSolid(wi);
         }
 
-        if (plantX >= 0 && (Next() % 1000) < 22)
+        if (plantX >= 0)
         {
-            if ((Next() % 100) < 30)
-            {
-                Set(plantX, plantY, Material.Ash);
-                DiscoverForMaterial(Material.Ash);
-            }
-            else
-            {
-                Set(plantX, plantY, Material.Fire);
-            }
+            int pi = plantY * Width + plantX;
+            if (_life[pi] == 0 && (Next() % 100) < 18) IgniteSolid(pi);
         }
 
         if (oilX >= 0 && (Next() % 1000) < 75)
@@ -651,12 +747,16 @@ public sealed class AlchemyWorld
             {
                 Set(nx, ny, Material.Water);
             }
-            else if (other is Material.Wood or Material.Plant or Material.Oil)
+            else if (other is Material.Wood or Material.Plant)
+            {
+                if (_life[ni] == 0 && (Next() % 100) < 18) IgniteSolid(ni);
+            }
+            else if (other == Material.Oil)
             {
                 if ((Next() % 100) < 18)
                 {
                     Set(nx, ny, Material.Fire);
-                    if (other == Material.Oil) DiscoverForMaterial(Material.Smoke);
+                    DiscoverForMaterial(Material.Smoke);
                 }
             }
         }

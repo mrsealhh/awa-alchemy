@@ -34,6 +34,8 @@ public static class WorldPngWriter
                 {
                     var cell = world.Get(x, y);
                     uint color = cell == Material.Empty ? background : palette[(int)cell];
+                    if ((cell is Material.Wood or Material.Plant) && world.LifeAt(x, y) > 0)
+                        color = palette[(int)Material.Fire];
                     if (cell is Material.Fire or Material.Lava && ((x * 7 + y * 13 + world.Tick) & 3) == 0)
                         color = Lighten(color, 0.18f);
                     for (int sx = 0; sx < scale; sx++)

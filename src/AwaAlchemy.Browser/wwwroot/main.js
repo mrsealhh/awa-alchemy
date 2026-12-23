@@ -1,7 +1,47 @@
-// 页面脚本：创建 .NET WebAssembly 运行时并运行 Main。
-// 不用 dotnet.run()：它在 Main 返回后会退出运行时，而这里 Main 只做初始化，之后由浏览器事件驱动。
+// H5 bootstrap: create the .NET WebAssembly runtime and start the shared AwAUI app.
+// A splash overlay stays visible until the runtime has been initialized and two animation
+// frames have passed, so phones never stare at a blank canvas during the first load.
 import { createAwAuiRuntime } from './_content/AwAUI.Browser/awaui-boot.js';
 
-const runtime = await createAwAuiRuntime();
-const config = runtime.getConfig();
-await runtime.runMain(config.mainAssemblyName, []);
+const splash = document.getElementById('splash');
+const hint = document.getElementById('splash-hint');
+let hidden = false;
+
+function hideSplash() {
+    if (hidden) return;
+    hidden = true;
+    if (!splash) return;
+    splash.classList.add('splash-hidden');
+    window.setTimeout(() => splash.remove(), 500);
+}
+
+function showBootError(error) {
+    hidden = false;
+    if (!splash) return;
+    splash.classList.remove('splash-hidden');
+    if (hint) {
+        hint.classList.add('error');
+        hint.textContent = '加载失败：' + (error && error.message ? error.message : '请检查网络后重试');
+    }
+}
+
+const slowTimer = window.setTimeout(() => {
+    if (!hidden && hint && !hint.classList.contains('error')) {
+        hint.textContent = '网络较慢，仍在下载 WebAssembly 运行时（首次加载约十余 MB）…';
+    }
+}, 7000);
+
+try {
+    const runtime = await createAwAuiRuntime();
+    const config = runtime.getConfig();
+    await runtime.runMain(config.mainAssemblyName, []);
+    window.clearTimeout(slowTimer);
+    document.documentElement.dataset.awauiReady = '1';
+    // Give the native canvas host a couple of frames to present the first scene.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(hideSplash));
+    window.setTimeout(hideSplash, 1800);
+} catch (error) {
+    window.clearTimeout(slowTimer);
+    showBootError(error);
+    console.error('[AwaAlchemy] boot failed', error);
+}

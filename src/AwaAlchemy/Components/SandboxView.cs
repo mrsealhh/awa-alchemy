@@ -206,6 +206,7 @@ Store.OnFrame(!paused);
         int w = world.Width, h = world.Height;
         if (w != _gridW || h != _gridH) return;
         var cells = world.Cells;
+        var life = world.CellLife;
 
         for (int y = 0; y < h; y++)
         {
@@ -217,6 +218,15 @@ Store.OnFrame(!paused);
                 if (cell == Material.Empty)
                 {
                     row[x] = _palette[0, 0];
+                    continue;
+                }
+                if ((cell is Material.Wood or Material.Plant) && life[rowOffset + x] > 0)
+                {
+                    // Smouldering wood/plant glows like embers, dimming as it turns to ash.
+                    int esh = life[rowOffset + x] < 24
+                        ? ((x + y + _flicker) & 1)
+                        : ((x * 7 + y * 5 + _flicker) & 3);
+                    row[x] = _palette[(int)Material.Fire, esh];
                     continue;
                 }
                 int sh;

@@ -12,7 +12,7 @@
 <p align="center">
   <img alt=".NET" src="https://img.shields.io/badge/.NET-10-512bd4?style=flat-square" />
   <img alt="AwAUI" src="https://img.shields.io/badge/AwAUI-0.3.8-1b6fc9?style=flat-square" />
-  <img alt="tests" src="https://img.shields.io/badge/tests-24%20passed-22a06b?style=flat-square" />
+  <img alt="tests" src="https://img.shields.io/badge/tests-26%20passed-22a06b?style=flat-square" />
   <img alt="platform" src="https://img.shields.io/badge/Desktop%20%7C%20Web%20%7C%20Android%20%7C%20iOS%20%7C%20HarmonyOS-Full%20Platform-0b8e90?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-f0a24a?style=flat-square" />
 </p>
@@ -48,13 +48,17 @@
 | --- | --- | --- |
 | ![移动端反应场](docs/assets/screenshot-mobile-stage.png) | ![移动端元素](docs/assets/screenshot-mobile-palette.png) | ![移动端图鉴](docs/assets/screenshot-mobile-codex.png) |
 
+| H5 启动层（WebAssembly 加载中） | 小屏 360 × 640 | 横屏 844 × 390 |
+| --- | --- | --- |
+| ![H5 启动层](docs/assets/screenshot-mobile-splash.png) | 小屏自动收紧间距与工具栏 | 单行顶栏 + 紧凑底栏，画布保持可用 |
+
 > 移动端不是把桌面布局等比缩小：≤ 900px 自动切换为底部导航（反应场 / 元素 / 图鉴）、反应场内快捷元素条、三列元素网格、大号触控按钮与安全区底部留白；在元素页点选后会自动回到反应场。
 
 ## 核心玩法
 
 1. **选择元素**：左侧调色盘提供 16 种元素；初始解锁 8 种基础元素（沙、水、火、石、木、油、种子、冰），其余 8 种通过反应发现。
 2. **绘制反应场**：按住左键拖动绘制（连续笔迹，Bresenham 补间），右键或切换橡皮擦清除；笔刷 1–10 格可调。
-3. **观察反应**：火会点燃木、植物、油与火药；水能灭火并汽化；熔岩遇水凝固；烟溶入水成酸；酸腐蚀固体；灰 + 油 + 火可炼成火药并引发连锁爆燃……
+3. **观察反应**：木与植物被点燃后会在原地缓慢炭化、向邻近可燃物蔓延，直到整块烧成灰烬（不会变成上升的火而“反重力”飘走）；火会点燃油与火药；水能灭火并汽化；熔岩遇水凝固；烟溶入水成酸；酸腐蚀固体；灰 + 油 + 火可炼成火药并引发连锁爆燃……
 4. **发现与收集**：第一次生成隐藏元素即解锁对应配方与元素，顶部弹出新发现提示，右侧「炼金手记」记录进度；所有进度（元素、配方、当前场景）通过 `Platform.Preferences` 持久化。
 5. **预设场景**：火泉谷、冰火岛、沙海遗迹、炼金工坊、空白画布。场景只使用 8 种基础元素搭建；点击场景后自动开始运行。
 6. **控制与导出**：暂停/继续、单步推进、0.5× / 1× / 2× / 4× 模拟速度、清空（带确认弹窗）、重置图鉴、导出当前反应场为 PNG（纯 C# PNG 编码器，桌面端原生保存对话框，浏览器端下载）。
@@ -114,7 +118,7 @@ python -m http.server 8765
 dotnet test tests/AwaAlchemy.Tests/AwaAlchemy.Tests.csproj -c Release
 ```
 
-当前 **24 / 24** 测试通过：16 个模拟核心单元测试 + 8 个状态/无头 UI 集成测试。
+当前 **26 / 26** 测试通过：18 个模拟核心单元测试 + 8 个状态/无头 UI 集成测试。
 
 ### 4. 重新生成图标 / 字体子集（可选）
 
@@ -135,6 +139,8 @@ python tools/subset_font.py     # 依赖 fonttools；从系统 Noto Sans SC 生�
 | HarmonyOS NEXT | `src/AwaAlchemy.HarmonyOS/Native` | ✅ NativeAOT 托管工程编译通过；完整 ArkTS XComponent 壳需 `awaui harmony` / DevEco 打包 |
 
 ### 移动端适配要点
+
+- **H5 启动与展示**：`index.html` 内置启动画面（WebAssembly 运行时与中文字形加载提示、慢网文案、失败重试）；`viewport-fit=cover` + `touch-action: none` + 安全区留白；提供 `manifest.webmanifest`、`apple-touch-icon`、`theme-color`，可“添加到主屏幕”以 standalone 方式打开；小屏（≤720px 高）与横屏各有紧凑断点。
 
 - **一套共享核心**：Android / iOS / HarmonyOS 头项目只负责宿主接入，界面、状态、模拟、持久化与桌面/Web 完全共用同一份 `AwaAlchemy` + `AwaAlchemy.Core`。
 - **响应式三 Tab**：宽度 ≤ 900px 自动切换为底部导航「反应场 / 元素 / 图鉴」，宽屏三栏布局不受影响；≤ 380px 元素网格自动降为两列。
@@ -230,7 +236,7 @@ awaui-alchemy/
 
 ## 测试覆盖
 
-- `CoreTests`（16）：初始解锁、沙落体、沙沉水/油浮水、水灭火成汽、火烤沙成玻璃、种子遇水成植物、灰油火→火药→爆燃、火烤石成熔岩、烟遇水成酸、熔岩遇水凝固、酸腐蚀固体、进度恢复无 toast、重置图鉴、场景只含基础元素、圆形笔刷擦除、计数与 PNG 文件头校验等。
+- `CoreTests`（18）：初始解锁、沙落体、沙沉水/油浮水、水灭火成汽、火烤沙成玻璃、种子遇水成植物、灰油火→火药→爆燃、**木头原地炭化并完整烧成灰、水可浇灭阴燃木头**、火烤石成熔岩、烟遇水成酸、熔岩遇水凝固、酸腐蚀固体、进度恢复无 toast、重置图鉴、场景只含基础元素、圆形笔刷擦除、计数与 PNG 文件头校验等。
 - `MainPageTests`（8）：主页面挂载渲染、暂停初始状态与锁定元素不可选、画笔/速度/场景控制、发现流向解锁与 toast、重置进度、MainView 对选择/发现/暂停的响应、暂停单步推进。
 
 ## AI 工具声明
